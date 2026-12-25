@@ -1,10 +1,12 @@
 import { SALAS, RODA, MISSOES, NOME_PODER, virarDia, rodaLivre, girarRoda, faltaHora, pegarHora, valorHora, pegarMissao } from '../nucleo/economia.js';
-import { acasoSeguro, JACKPOT_INICIAL, ESPECIAIS } from '../nucleo/regras.js';
+import { acasoSeguro, ESPECIAIS } from '../nucleo/regras.js';
 import { cena, icone } from './arte.js';
 import { tocar } from './som.js';
+import { moedas } from './efeitos.js';
 import { $, $$, est, salvar, num, aviso, dialogo, barraTopo, atualizarTopo, festa, espera, calmo, ajudaSemFichas } from './comum.js';
 
 let relogio;
+const ultima = () => SALAS.find((s) => s.id === est.sala && s.nivel <= est.nivel) || SALAS[0];
 export function sairSalao() { clearInterval(relogio); }
 
 export function abrirSalao(app, entrar) {
@@ -13,6 +15,7 @@ export function abrirSalao(app, entrar) {
   document.body.dataset.sala = '';
   app.innerHTML = `<div class="salao">${barraTopo('<span class="folga"></span>')}
     <h1 class="letreiro"><span>${[...'BINGAÇO'].map((l, i) => `<b style="--i:${i}">${l}</b>`).join('')}</span></h1>
+    <button class="botao verde brilha comecar" data-comecar><b>Jogar agora</b><small>${ultima().nome}</small></button>
     <nav class="bonus" aria-label="Bônus">
       <button data-roda>${icone.roda}<b>Roda do dia</b><small></small></button>
       <button data-hora>${icone.relogio}<b>Bônus da hora</b><small></small></button>
@@ -21,8 +24,8 @@ export function abrirSalao(app, entrar) {
     <section class="salas" aria-label="Salas">${SALAS.map((s) => {
     const aberta = est.nivel >= s.nivel;
     return `<button class="porta" data-porta="${s.id}" ${aberta ? '' : 'aria-disabled="true"'}>${cena(s.id)}
-        <span class="placa"><b>${s.nome}</b><small>${aberta ? `Padrão da sala: ${ESPECIAIS[s.id].nome}` : `Abre no nível ${s.nivel}`}</small></span>
-        ${aberta ? `<em>Jackpot ${num(est.potes[s.id] || JACKPOT_INICIAL)}x a aposta</em>` : `<span class="tranca">${icone.cadeado}</span>`}</button>`;
+        <span class="placa"><b>${s.nome}</b><small>${aberta ? `Prêmio especial: ${ESPECIAIS[s.id].nome}` : `Abre no nível ${s.nivel}`}</small></span>
+        ${aberta ? '<em>Entrar</em>' : `<span class="tranca">${icone.cadeado}</span>`}</button>`;
   }).join('')}</section>
     <p class="miudo rodape">Fichas de brincadeira. Aqui não entra nem sai dinheiro.</p></div>`;
   atualizarTopo(true);
@@ -41,19 +44,19 @@ export function abrirSalao(app, entrar) {
   pinta();
   clearInterval(relogio);
   relogio = setInterval(pinta, 1000);
-  $('[data-roda]').onclick = () => { tocar('toque'); roda(pinta); };
+  $('[data-comecar]').onclick = () => entrar(ultima().id);
+  $('[data-roda]').onclick = () => { roda(pinta); };
   $('[data-hora]').onclick = () => {
     const v = pegarHora(est, Date.now());
     if (!v) return aviso('Ainda não deu a hora. Volte daqui a pouco.');
-    tocar('moeda'); festa(40); aviso(`Bônus da hora: <b>+${num(v)} fichas</b>`);
+    tocar('moeda'); moedas($('[data-hora]'), 10); aviso(`Bônus da hora: <b>+${num(v)} fichas</b>`);
     salvar(); atualizarTopo(); pinta();
   };
-  $('[data-missoes]').onclick = () => { tocar('toque'); missoes(pinta); };
+  $('[data-missoes]').onclick = () => { missoes(pinta); };
   $$('[data-porta]').forEach((b) => {
     b.onclick = () => {
       const s = SALAS.find((x) => x.id === b.dataset.porta);
       if (est.nivel < s.nivel) return aviso(`<b>${s.nome}</b> abre no nível ${s.nivel}. Você está no ${est.nivel}.`);
-      tocar('toque');
       entrar(s.id);
     };
   });

@@ -13,7 +13,7 @@ export function acordar() {
       const limite = ctx.createDynamicsCompressor();
       saida.connect(limite).connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {}); // o iPhone também usa 'interrupted'
   } catch { /* sem áudio, o jogo segue mudo */ }
 }
 
@@ -44,6 +44,8 @@ const sons = {
   jackpot: () => { for (let v = 0; v < 4; v++) [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f * (1 + v * 0.122), v * 0.42 + i * 0.075, 0.4, { tipo: 'square', vol: 0.15 })); },
   nada: () => escala([392, 330], 0.14, 0.25, { vol: 0.25 }),
   moeda: () => escala([1319, 1760], 0.05, 0.14, { vol: 0.25 }),
+  rival: () => escala([440, 554], 0.1, 0.2, { vol: 0.16 }),
+  quase: () => escala([660, 660], 0.16, 0.1, { tipo: 'sine', vol: 0.3 }),
   tique: () => nota(1300, 0, 0.03, { vol: 0.2 }),
 };
 export function tocar(nome) {
@@ -51,11 +53,11 @@ export function tocar(nome) {
   sons[nome]?.();
 }
 
-export function falar(texto) {
+export function falar(texto, continua) {
   if (!ligado || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
+  if (!continua) speechSynthesis.cancel();
   const f = new SpeechSynthesisUtterance(texto);
   f.lang = 'pt-BR';
-  f.rate = 1.25;
+  f.rate = 1;
   speechSynthesis.speak(f);
 }

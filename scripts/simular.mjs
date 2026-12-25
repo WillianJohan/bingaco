@@ -26,7 +26,7 @@ function medir(nome, { poderes = {}, comCoringa = false, extras = false, qtd = 3
     const cartelas = Array.from({ length: qtd }, () => novaCartela(acaso));
     pote += JACKPOT_CRESCE * qtd;
     // coringa na casa 6, que está em quatro caminhos: linha, coluna, diagonal e xis
-    const r = new Rodada({ cartelas, sala: 'vulcao', jackpot: pote, poderes, acaso, coringa: comCoringa ? cartelas[0].numeros[6] : 0 });
+    const r = new Rodada({ cartelas, sala: 'vulcao', jackpot: pote, poderes, acaso, rivais: [0, 1, 2, 3].map(() => novaCartela(acaso)), coringa: comCoringa ? cartelas[0].numeros[6] : 0 });
     custo += qtd;
     const correr = () => {
       while (!r.acabou) for (const e of r.tirar().eventos) {

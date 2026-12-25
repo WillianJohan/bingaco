@@ -67,6 +67,14 @@ const cenas = {
 };
 export const cena = (id) => svg('0 0 400 240', cenas[id](), 'preserveAspectRatio="xMidYMid slice"');
 
+export function rosto({ pele, cabelo, corte, oculos, bigode, brinco, roupa }) {
+  const atras = { coque: `<circle cx="30" cy="8" r="8" fill="${cabelo}"/><circle cx="30" cy="25" r="17.500" fill="${cabelo}"/>`, chanel: `<path d="M11 27a19 19 0 0 1 38 0v17H11Z" fill="${cabelo}"/>`, crespo: `<circle cx="30" cy="22" r="20" fill="${cabelo}"/><circle cx="14" cy="30" r="8" fill="${cabelo}"/><circle cx="46" cy="30" r="8" fill="${cabelo}"/>` }[corte] || '';
+  const frente = { coque: `<path d="M15 26q3-13 15-13t15 13q-8-7-15-7t-15 7Z" fill="${cabelo}"/>`, chanel: `<path d="M15 28q0-15 15-15t15 15q-12-3-19-9-4 7-11 9Z" fill="${cabelo}"/>`, crespo: `<path d="M15 25q4-10 15-10t15 10q-15-7-30 0Z" fill="${cabelo}"/>`, curto: `<path d="M14 29q-3-18 16-18t16 18q-3-9-7-10-9 2-18 0-4 1-7 10Z" fill="${cabelo}"/>`, careca: `<path d="M14 30q-2-6 1-9 2 4 1 9ZM46 30q2-6-1-9-2 4-1 9Z" fill="${cabelo}"/>`, bone: `<path d="M14 23q1-13 16-13t16 13Z" fill="${roupa}"/><path d="M12 22h42q-2 5-10 4H14Z" fill="${roupa}" stroke="#0003"/>` }[corte] || '';
+  return svg('0 0 60 60', `<circle cx="30" cy="30" r="30" fill="#ffe9b8"/><g>${atras}<path d="M8 62q0-17 22-17t22 17Z" fill="${roupa}"/><rect x="25" y="38" width="10" height="11" rx="4" fill="${pele}"/><circle cx="14.500" cy="31" r="3.500" fill="${pele}"/><circle cx="45.500" cy="31" r="3.500" fill="${pele}"/><ellipse cx="30" cy="29" rx="15" ry="16" fill="${pele}"/>${frente}
+    <circle cx="24" cy="29" r="2" fill="#2b1a1c"/><circle cx="36" cy="29" r="2" fill="#2b1a1c"/>${oculos ? '<g fill="#fff5" stroke="#3a2a30" stroke-width="1.600"><circle cx="24" cy="29" r="5"/><circle cx="36" cy="29" r="5"/><path d="M29 29h2"/></g>' : ''}
+    <path d="M24 37q6 5 12 0" fill="none" stroke="#8a3038" stroke-width="2" stroke-linecap="round"/>${bigode ? `<path d="M22 36q4-5 8-2 4-3 8 2-5 1-8-1-3 2-8 1Z" fill="${cabelo}"/>` : ''}${brinco ? '<circle cx="14.500" cy="36" r="2" fill="#ffcb3d"/><circle cx="45.500" cy="36" r="2" fill="#ffcb3d"/>' : ''}</g>`);
+}
+
 const I = (d) => svg('0 0 24 24', d);
 const linha = (d) => I(`<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</g>`);
 export const icone = {

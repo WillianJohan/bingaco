@@ -19,6 +19,22 @@ export const RODA = [
 export const NOME_PODER = { coringa: 'Coringa', padrao: 'Padrão bônus', foguete: 'Carga de foguete' };
 const HORA = 3600e3;
 
+// Jogadores do computador. `f` descreve o rosto para tela/arte.js.
+export const GENTE = [
+  { nome: 'Cida', f: { pele: '#f0c09a', cabelo: '#d9d5dc', corte: 'coque', oculos: 1, roupa: '#c93264' } },
+  { nome: 'Antônio', f: { pele: '#c98a5e', cabelo: '#e8e4e0', corte: 'careca', bigode: 1, roupa: '#2f7fd6' } },
+  { nome: 'Neide', f: { pele: '#8d5a3b', cabelo: '#2b2024', corte: 'crespo', brinco: 1, roupa: '#ea8412' } },
+  { nome: 'Osvaldo', f: { pele: '#f3cba8', cabelo: '#a8a2a5', corte: 'curto', oculos: 1, roupa: '#219a57' } },
+  { nome: 'Lourdes', f: { pele: '#e3ab80', cabelo: '#8a3b2a', corte: 'chanel', brinco: 1, roupa: '#7a4fb0' } },
+  { nome: 'Tião', f: { pele: '#6f432b', cabelo: '#dcd8d6', corte: 'curto', bigode: 1, roupa: '#c9801a' } },
+  { nome: 'Marlene', f: { pele: '#f6d3b5', cabelo: '#e8c25a', corte: 'chanel', oculos: 1, roupa: '#d0415a' } },
+  { nome: 'Jorge', f: { pele: '#b87850', cabelo: '#3a2c2a', corte: 'bone', roupa: '#1f8a8a' } },
+  { nome: 'Ivone', f: { pele: '#a56a45', cabelo: '#c9c4c8', corte: 'crespo', oculos: 1, roupa: '#3f9f5c' } },
+  { nome: 'Zeca', f: { pele: '#eab58c', cabelo: '#6b4a35', corte: 'careca', roupa: '#e0403f' } },
+  { nome: 'Dalva', f: { pele: '#d99c70', cabelo: '#b9b3ba', corte: 'coque', brinco: 1, roupa: '#2f5fb0' } },
+  { nome: 'Nelson', f: { pele: '#f0c4a0', cabelo: '#d8d2cc', corte: 'bone', bigode: 1, roupa: '#8a5a2b' } },
+];
+
 export const MISSOES = [
   { id: 'rodadas', texto: 'Jogue 10 rodadas', alvo: 10, fichas: 800 },
   { id: 'linhas', texto: 'Feche 12 linhas', alvo: 12, fichas: 1000 },
@@ -26,14 +42,14 @@ export const MISSOES = [
   { id: 'presente', texto: 'Pegue 20 bolas-presente', alvo: 20, fichas: 900 },
   { id: 'cantos', texto: 'Feche os quatro cantos 2 vezes', alvo: 2, fichas: 900, poder: 'padrao' },
   { id: 'marcas', texto: 'Marque 60 números com o dedo', alvo: 60, fichas: 800, poder: 'coringa' },
-  { id: 'trio', texto: 'Jogue 6 rodadas com três cartelas', alvo: 6, fichas: 1000 },
+  { id: 'trio', texto: 'Jogue 6 rodadas com mais de uma cartela', alvo: 6, fichas: 1000 },
 ];
 
 export const inicial = () => ({
-  versao: 1, fichas: 5000, xp: 0, nivel: 1, roda: '', hora: 0,
+  versao: 2, fichas: 5000, xp: 0, nivel: 1, roda: '', hora: 0,
   poderes: { coringa: 2, padrao: 2, foguete: 2 },
   potes: {}, dia: '', missoes: [], emJogo: 0,
-  prefs: { som: true, voz: false, auto: true, ritmo: 1, cartelas: 1, aposta: 50 },
+  prefs: { som: true, voz: true, auto: true, ritmo: 1, cartelas: 1, aposta: 50 },
   recorde: 0, viuAjuda: false,
 });
 
@@ -44,6 +60,7 @@ export function carregar(texto) {
   try { s = JSON.parse(texto); } catch { return base; }
   if (!s || typeof s !== 'object' || !Number.isFinite(s.fichas)) return base;
   const e = { ...base, ...s, poderes: { ...base.poderes, ...s.poderes }, prefs: { ...base.prefs, ...s.prefs } };
+  if (!(s.versao >= 2)) { e.versao = 2; e.prefs.voz = true; e.prefs.ritmo = 1; } // locutor e ritmo calmo viraram o padrão
   e.fichas += e.emJogo || 0;
   e.emJogo = 0;
   return e;

@@ -1,13 +1,15 @@
 import { carregar, somarXp, xpDoNivel, contarMissao, MISSOES, NOME_PODER, socorro } from '../nucleo/economia.js';
 import { icone } from './arte.js';
 import { tocar, ligarSom, acordar } from './som.js';
+import { festa, calmo } from './efeitos.js';
+export { festa, calmo };
 
 const CHAVE = 'bingaco';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const num = (n) => Math.round(n).toLocaleString('pt-BR');
+export const curto = (n) => (n >= 1e6 ? `${(Math.floor(n / 1e4) / 100).toLocaleString('pt-BR')} mi` : num(n));
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-export const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function ler() { try { return localStorage.getItem(CHAVE); } catch { return null; } }
 export const est = carregar(ler());
@@ -54,7 +56,7 @@ export function atualizarTopo(jaja) {
   const passo = (t) => {
     const k = dura ? Math.min(1, Math.max(0, (t - t0) / dura)) : 1;
     mostrado = de + (para - de) * k;
-    $$('[data-fichas]').forEach((e) => { e.textContent = num(mostrado); });
+    $$('[data-fichas]').forEach((e) => { e.textContent = curto(mostrado); });
     if (k < 1) quadro = requestAnimationFrame(passo);
   };
   passo(t0);
@@ -92,41 +94,33 @@ export function ajustes() {
   $('[data-ajuda]', d).onclick = () => { d.close(); ajuda(); };
 }
 
-export function ajuda() {
-  dialogo('Como se joga', `<ol class="passos">
-    <li><b>Escolha as cartelas e a aposta.</b> São de uma a três cartelas por rodada.</li>
-    <li><b>Saem 34 bolas.</b> Fechou linha, coluna ou diagonal, ganhou. Linha que passa pela estrela paga o dobro.</li>
-    <li><b>Bola-presente dá fichas e carga.</b> Com três cargas o foguete dispara: mais 5 bolas, com prêmio em dobro.</li>
-    <li><b>Bingo triplo abre um baú.</b> São três linhas na mesma cartela. Com cinco, o jackpot é seu.</li>
-    <li><b>Faltou uma?</b> No fim dá pra comprar mais 3 bolas, até três vezes. O preço sobe quando você está perto de um prêmio grande.</li>
-  </ol><h3>Poderes</h3><ul class="lista-poderes">
-    <li>${icone.coringa}<span><b>Coringa:</b> você escolhe um número que já começa marcado.</span></li>
-    <li>${icone.padrao}<span><b>Padrão bônus:</b> as quatro casas em volta do centro também pagam.</span></li>
-    <li>${icone.foguete}<span><b>Carga:</b> o foguete começa com uma das três cargas.</span></li>
-  </ul><button class="botao verde largo" data-fechar>Entendi</button>`);
+// Primeira visita: o essencial e uma escolha só.
+export function boasVindas() {
+  const d = dialogo('Bem-vindo ao Bingaço!', `<ol class="passos grande">
+    <li>Aperte <b class="etiqueta">Jogar</b> e as bolas começam a sair.</li>
+    <li>Seus números são marcados na cartela.</li>
+    <li>Fechou uma linha? <b>Você ganha fichas!</b></li>
+  </ol><p class="centro pergunta">Quem marca os números?</p>
+  <button class="botao verde largo" data-marca="1">O jogo marca pra mim</button>
+  <button class="botao claro largo" data-marca="">Eu mesmo toco nos números</button>
+  <p class="miudo centro">Dá pra mudar depois, nos ajustes.</p>`, { fechavel: false });
+  d.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-marca]');
+    if (!b) return;
+    est.prefs.auto = !!b.dataset.marca;
+    est.viuAjuda = true;
+    salvar();
+    d.close();
+  });
 }
 
-// Confete
-const tela = $('#festa');
-let papeis = [], rodando = false;
-export function festa(n = 60) {
-  if (calmo) return;
-  const c = tela.getContext('2d');
-  tela.width = innerWidth; tela.height = innerHeight;
-  const cores = ['#ffcb3d', '#e8483f', '#39a7dc', '#2fae73', '#fff', '#ff8fb0'];
-  for (let i = 0; i < n; i++) papeis.push({ x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.5, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 15 - 3, r: Math.random() * 6, g: Math.random() * 0.3, t: 5 + Math.random() * 7, c: cores[i % 6] });
-  if (rodando) return;
-  rodando = true;
-  let ant = performance.now();
-  requestAnimationFrame(function passo(t) {
-    const k = Math.min(3, (t - ant) / 16.7); ant = t;
-    c.clearRect(0, 0, tela.width, tela.height);
-    papeis = papeis.filter((p) => p.y < tela.height + 20);
-    for (const p of papeis) {
-      p.vy += 0.42 * k; p.vx *= 0.985 ** k; p.x += p.vx * k; p.y += p.vy * k; p.r += p.g * k;
-      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
-      c.fillRect(-p.t / 2, -p.t / 3, p.t, (p.t / 1.6) * Math.abs(Math.cos(p.r * 1.7)) + 1); c.restore();
-    }
-    if (papeis.length) requestAnimationFrame(passo); else rodando = false;
-  });
+export function ajuda() {
+  dialogo('Como se joga', `<ol class="passos">
+    <li><b>Escolha quantas cartelas e a aposta.</b> Depois aperte Jogar.</li>
+    <li><b>Saem 34 bolas.</b> Fechou uma linha deitada, em pé ou na diagonal, ganhou. Se ela passa pela estrela, vale o dobro.</li>
+    <li><b>Tem mais gente na mesa.</b> São jogadores do computador, com as mesmas bolas e as mesmas chances. Quem fecha a primeira linha antes deles leva um prêmio a mais.</li>
+    <li><b>Bola dourada é presente.</b> Com três delas sai o foguete: mais 5 bolas, com prêmio em dobro.</li>
+    <li><b>Três linhas na mesma cartela</b> abrem um baú. Cinco linhas levam o jackpot.</li>
+    <li><b>Faltou um número?</b> No fim dá pra comprar mais 3 bolas. O preço sobe quando você está perto de um prêmio grande.</li>
+  </ol><button class="botao verde largo" data-fechar>Entendi</button>`);
 }

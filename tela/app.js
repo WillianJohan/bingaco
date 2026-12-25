@@ -1,4 +1,6 @@
-import { $, est, salvar, ajustes, ajuda } from './comum.js';
+import { $, est, ajustes, boasVindas } from './comum.js';
+import { onda, vibrar } from './efeitos.js';
+import { tocar } from './som.js';
 import { abrirSalao, sairSalao } from './salao.js';
 import { abrirSala, sairSala } from './sala.js';
 
@@ -13,4 +15,13 @@ function mostrar() {
 addEventListener('hashchange', mostrar);
 document.addEventListener('click', (e) => { if (e.target.closest('[data-ajustes]')) ajustes(); });
 mostrar();
-if (!est.viuAjuda) { est.viuAjuda = true; salvar(); ajuda(); }
+if (!est.viuAjuda) boasVindas();
+
+// Todo botão responde ao toque: som, vibração (onde existe) e uma onda no lugar do dedo.
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  onda(e.clientX, e.clientY);
+  vibrar(12);
+});
+document.addEventListener('click', (e) => { if (e.target.closest('button:not(.casa)')) tocar('toque'); }, true);

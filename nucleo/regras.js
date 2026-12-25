@@ -15,7 +15,8 @@ export const PREMIO = {
   cantos: 2,
   especial: 20,
   miolo: 4,
-  presente: 0.12, // sobre a aposta total
+  primeiro: 0.5, // fechou a primeira linha da mesa, antes dos outros jogadores
+  presente: 0.08, // sobre a aposta total
   bau: [2, 3, 5, 8, 15],
 };
 export const JACKPOT_INICIAL = 200;
@@ -84,8 +85,13 @@ export function novaCartela(acaso) {
   return { numeros, estrela };
 }
 
+// Quantos números faltam para a próxima linha de uma cartela.
+export function faltaPraLinha(c) {
+  return Math.min(...LINHAS.map((l, k) => (c.linhas.has(k) ? 9 : l.filter((x) => !c.marcas[x]).length)));
+}
+
 export class Rodada {
-  constructor({ cartelas, sala, jackpot = JACKPOT_INICIAL, poderes = {}, coringa = 0, acaso = acasoSeguro }) {
+  constructor({ cartelas, sala, jackpot = JACKPOT_INICIAL, poderes = {}, coringa = 0, rivais = [], acaso = acasoSeguro }) {
     this.acaso = acaso;
     this.sala = sala;
     this.jackpot = jackpot;
@@ -94,6 +100,8 @@ export class Rodada {
       marcas: c.numeros.map((n) => n === 0),
       linhas: new Set(), cantos: false, especial: false, miolo: false, jackpot: false,
     }));
+    this.rivais = rivais.map((c) => ({ ...c, marcas: c.numeros.map((n) => n === 0), linhas: new Set() }));
+    this.primeiro = null; // quem fechou a primeira linha: 'voce' ou o índice do rival
     this.padraoBonus = !!poderes.padrao;
     this.cargas = poderes.foguete ? 1 : 0;
     this.saco = embaralhar(Array.from({ length: 75 }, (_, i) => i + 1).filter((n) => n !== coringa), acaso);
@@ -133,7 +141,24 @@ export class Rodada {
         eventos.push({ tipo: 'foguete', valor: 0 });
       }
     }
+    this.marcarRivais(bola, eventos);
     return { bola, turbo, presente, eventos };
+  }
+
+  // Os rivais jogam com as mesmas bolas e as mesmas chances. Em empate, a primeira linha é sua.
+  marcarRivais(bola, eventos) {
+    this.rivais.forEach((c, quem) => {
+      const casa = c.numeros.indexOf(bola);
+      if (casa < 0) return;
+      c.marcas[casa] = true;
+      LINHAS.forEach((casas, k) => {
+        if (c.linhas.has(k) || !casas.every((x) => c.marcas[x])) return;
+        c.linhas.add(k);
+        const primeiro = this.primeiro === null;
+        if (primeiro) this.primeiro = quem;
+        eventos.push({ tipo: 'rival', quem, ordem: c.linhas.size, primeiro, valor: 0 });
+      });
+    });
   }
 
   marcar(bola, vezes) {
@@ -155,6 +180,11 @@ export class Rodada {
         const estrela = casas.includes(c.estrela);
         const base = PREMIO.linha[Math.min(ordem, PREMIO.linha.length) - 1] * (estrela ? 2 : 1);
         pagar('linha', base, { casas, ordem, estrela });
+        if (this.primeiro === null && this.rivais.length) {
+          this.primeiro = 'voce';
+          this.ganho += PREMIO.primeiro;
+          eventos.push({ tipo: 'primeiro', cartela: i, valor: PREMIO.primeiro });
+        }
         if (ordem === 3) {
           this.baus++;
           eventos.push({ tipo: 'triplo', cartela: i, valor: 0 });
@@ -202,6 +232,7 @@ export class Rodada {
     const r = Object.create(Rodada.prototype);
     Object.assign(r, this, { acaso });
     r.cartelas = this.cartelas.map((c) => ({ ...c, marcas: c.marcas.slice(), linhas: new Set(c.linhas) }));
+    r.rivais = this.rivais.map((c) => ({ ...c, marcas: c.marcas.slice(), linhas: new Set(c.linhas) }));
     r.saco = embaralhar(this.saco.slice(), acaso);
     r.sorteadas = [];
     return r;

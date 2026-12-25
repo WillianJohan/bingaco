@@ -12,6 +12,9 @@ aparelho.
 - Linha, coluna, diagonal, quatro cantos e o padrão da sala pagam. Linha que passa pela estrela paga em dobro.
 - Bola-presente dá fichas e carrega o foguete. Com três cargas ele dispara: mais 5 bolas, com prêmio em dobro.
 - Três linhas na mesma cartela abrem um baú. Cinco levam o jackpot, que cresce a cada rodada.
+- Quatro jogadores do computador na mesa, com as mesmas bolas e as mesmas chances. Quem fecha a primeira linha antes
+  deles leva um prêmio a mais.
+- Pensado para idosos: letra grande, botões com nome, uma frase que diz o que está acontecendo, locutor e ritmo calmo.
 - Poderes para usar antes da rodada, bolas extras no fim, roda do dia, bônus da hora e missões.
 
 ## Rodar

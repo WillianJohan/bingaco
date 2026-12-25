@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Rodada, novaCartela, acasoFixo, LINHAS, ESPECIAIS, BOLAS, BOLAS_FOGUETE, CENTRO, letra, PREMIO, LINHAS_JACKPOT } from '../nucleo/regras.js';
+import { Rodada, novaCartela, acasoFixo, LINHAS, ESPECIAIS, BOLAS, BOLAS_FOGUETE, CENTRO, letra, PREMIO, LINHAS_JACKPOT, faltaPraLinha } from '../nucleo/regras.js';
 
 const cartela = (estrela = 1) => ({ ...novaCartela(acasoFixo(1)), estrela });
 const rodada = (o = {}) => new Rodada({ cartelas: [cartela()], sala: 'jardim', acaso: acasoFixo(5), ...o });
@@ -97,4 +97,26 @@ test('"quase" aponta só casas que pagam', () => {
       assert.ok(c.marcar(c.cartelas[0].numeros[k], 1).length > 0);
     }
   }
+});
+
+test('primeira linha da mesa paga uma vez, e só para quem chegou antes', () => {
+  let voce = 0, outro = 0;
+  for (let s = 0; s < 400; s++) {
+    const a = acasoFixo(s);
+    const r = rodada({ acaso: a, cartelas: [novaCartela(a)], rivais: [0, 1, 2, 3].map(() => novaCartela(a)) });
+    const ev = [];
+    while (!r.acabou) ev.push(...r.tirar().eventos);
+    const meu = ev.filter((e) => e.tipo === 'primeiro').length, dele = ev.filter((e) => e.primeiro).length;
+    assert.equal(meu + dele, r.primeiro === null ? 0 : 1);
+    voce += meu; outro += dele;
+    r.rivais.forEach((c, i) => assert.equal(c.linhas.size, ev.filter((e) => e.tipo === 'rival' && e.quem === i).length));
+  }
+  assert.ok(outro > voce * 2.5 && outro < voce * 6, `${voce} x ${outro}`); // quatro rivais, chances iguais
+});
+
+test('falta para a linha', () => {
+  const r = rodada();
+  assert.equal(faltaPraLinha(r.cartelas[0]), 4);
+  marcarCasas(r, [0, 1, 2, 3]);
+  assert.equal(faltaPraLinha(r.cartelas[0]), 1);
 });
