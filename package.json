@@ -1,0 +1,11 @@
+{
+  "name": "bingaco",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/servir.mjs",
+    "test": "node --test testes/*.test.js",
+    "simular": "node scripts/simular.mjs"
+  }
+}
