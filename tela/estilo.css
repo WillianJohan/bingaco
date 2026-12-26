@@ -9,7 +9,7 @@
 [data-sala=robos] { --fundo: #16324a; --fundo2: #2a5276; --barra: #0d2133; --selo: #0fa89a; --cabeca: #c9801a; --tinta: #16324a; }
 [data-sala=trevo] { --fundo: #14592d; --fundo2: #2f8a48; --barra: #0b3b1c; --selo: #2aa04c; --cabeca: #14733a; --tinta: #123d20; }
 [data-sala=vulcao] { --fundo: #0f6573; --fundo2: #1f9fae; --barra: #0a434d; --selo: #f26a1f; --cabeca: #b43a2c; --tinta: #3a1a1a; }
-[data-sala=gala] { --fundo: #3b1230; --fundo2: #7a1f45; --barra: #240a1e; --selo: #c42250; --cabeca: #8d1530; --tinta: #3a1226; }
+[data-sala=gala] { --fundo: #3b1230; --fundo2: #7a1f45; --barra: #240a1e; --selo: #7a45c9; --cabeca: #8d1530; --tinta: #3a1226; }
 
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }

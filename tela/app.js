@@ -28,7 +28,7 @@ async function trocar(aberta = true) {
   }
   trocando = false;
 }
-const COR = { jardim: '#ec4f7c', robos: '#0fa89a', trevo: '#2aa04c', vulcao: '#f26a1f', gala: '#c42250' };
+const COR = { jardim: '#ec4f7c', robos: '#0fa89a', trevo: '#2aa04c', vulcao: '#f26a1f', gala: '#7a45c9' };
 addEventListener('hashchange', () => trocar());
 document.addEventListener('click', (e) => { if (e.target.closest('[data-ajustes]')) ajustes(); });
 trocar(false).then(() => { if (!est.viuAjuda) boasVindas(); });

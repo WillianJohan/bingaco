@@ -63,7 +63,7 @@ const cenas = {
     <g fill="#b3203c">${rep(4, (i) => `<path d="M${i * 22 - 4} 0H${i * 22 + 20}L${i * 12 + 12} 240H${i * 12 - 8}Z" fill="${i % 2 ? '#8d1530' : '#b3203c'}"/><path d="M${404 - i * 22} 0H${380 - i * 22}L${388 - i * 12} 240H${408 - i * 12}Z" fill="${i % 2 ? '#8d1530' : '#b3203c'}"/>`)}</g>
     ${rep(6, (i) => `<path d="M${i * 68 - 4} 0h72q-6 38-36 38t-36-38Z" fill="${i % 2 ? '#c92a49' : '#a81b38'}"/><path d="M${i * 68 + 2} 24q30 30 60 0" fill="none" stroke="#ffc94d" stroke-width="3"/>`)}
     <path d="M0 206H400V240H0Z" fill="#5c2036"/><path d="M0 206H400v6H0Z" fill="#ffc94d"/>
-    <g transform="translate(200 128)"><path d="M-40-52H40Q40 14 0 22-40 14-40-52Z" fill="#ffc94d"/><path d="M-40-42q-28-2-26 20 4 20 34 20M40-42q28-2 26 20-4 20-34 20" fill="none" stroke="#e39a1f" stroke-width="8"/><path d="M-26-52H-12Q-14 0-4 18-26 6-26-52Z" fill="#fff" opacity=".45"/><rect x="-7" y="20" width="14" height="28" fill="#e39a1f"/><path d="M-32 62q0-16 32-16t32 16Z" fill="#ffc94d"/><rect x="-38" y="62" width="76" height="16" rx="4" fill="#7a2c18"/>${estrela(6, -20, 15, '#b3203c')}</g>`,
+    <g transform="translate(200 128)"><path d="M-40-52H40Q40 14 0 22-40 14-40-52Z" fill="#ffc94d"/><path d="M-40-42q-28-2-26 20 4 20 34 20M40-42q28-2 26 20-4 20-34 20" fill="none" stroke="#e39a1f" stroke-width="8"/><path d="M-26-52H-12Q-14 0-4 18-26 6-26-52Z" fill="#fff" opacity=".45"/><rect x="-7" y="20" width="14" height="28" fill="#e39a1f"/><path d="M-32 62q0-16 32-16t32 16Z" fill="#ffc94d"/><rect x="-38" y="62" width="76" height="16" rx="4" fill="#7a2c18"/>${estrela(6, -20, 15, '#fff6d6')}</g>`,
 };
 export const cena = (id) => svg('0 0 400 240', cenas[id](), 'preserveAspectRatio="xMidYMid slice"');
 
