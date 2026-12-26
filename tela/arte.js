@@ -75,6 +75,12 @@ export function rosto({ pele, cabelo, corte, oculos, bigode, brinco, roupa }) {
     <path d="M24 37q6 5 12 0" fill="none" stroke="#8a3038" stroke-width="2" stroke-linecap="round"/>${bigode ? `<path d="M22 36q4-5 8-2 4-3 8 2-5 1-8-1-3 2-8 1Z" fill="${cabelo}"/>` : ''}${brinco ? '<circle cx="14.500" cy="36" r="2" fill="#ffcb3d"/><circle cx="45.500" cy="36" r="2" fill="#ffcb3d"/>' : ''}</g>`);
 }
 
+// Globo de sorteio com as bolas pulando dentro.
+export const globo = svg('0 0 80 80', `<path d="M22 78h36M30 78l6-14M50 78l-6-14" stroke="#c87c08" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="40" cy="36" r="33" fill="#fff5" stroke="#ffcb3d" stroke-width="4"/>
+  <g class="bolinhas">${[[26, 50, '#2f7fd6'], [40, 55, '#e0403f'], [54, 49, '#219a57'], [33, 38, '#ea8412'], [48, 36, '#7a8794'], [22, 34, '#e0403f'], [58, 32, '#2f7fd6'], [40, 22, '#219a57']].map(([x, y, k], i) => `<g style="--i:${i}"><circle cx="${x}" cy="${y}" r="8" fill="${k}"/><circle cx="${x}" cy="${y}" r="4.500" fill="#fff"/></g>`).join('')}</g>
+  <g class="grade-globo" fill="none" stroke="#ffcb3d" stroke-width="2"><ellipse cx="40" cy="36" rx="14" ry="33"/><path d="M7 36h66M12 20h56M12 52h56"/></g>`);
+
 const I = (d) => svg('0 0 24 24', d);
 const linha = (d) => I(`<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</g>`);
 export const icone = {

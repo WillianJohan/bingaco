@@ -1,0 +1,99 @@
+/* camada dos efeitos: cobre a tela inteira, acima das janelas, sem receber toque */
+#camada { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; pointer-events: none; z-index: 90; }
+
+/* cortina entre telas */
+.cortina { position: absolute; inset: 0; z-index: 80; overflow: hidden; pointer-events: auto; }
+.cortina > i { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #7a0f28 0 4%, #b3203c 7%, #d63a55 10%, #b3203c 13%, #7a0f28 17%); box-shadow: 0 0 40px #000a; }
+.cortina > i:nth-child(1) { left: 0; border-right: 8px solid var(--ouro); }
+.cortina > i:nth-child(2) { right: 0; border-left: 8px solid var(--ouro); }
+.cortina > div { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.cortina b { font: 400 clamp(44px, 12vw, 92px)/1 Lilita; color: var(--ouro); text-shadow: 0 4px 0 #c42f3e, 0 8px 0 #4d0819; text-align: center; padding: 0 16px; }
+.medalha { width: 130px; height: 130px; border-radius: 50%; background: #fff8e8; border: 9px solid var(--ouro); display: grid; place-items: center; color: var(--k); box-shadow: 0 8px 0 #0005; }
+.medalha svg { width: 82px; }
+
+/* relevo: painéis e botões com cara de peça, não de página */
+.topo { background: linear-gradient(#ffffff2e, #fff0 45%), var(--barra); border-bottom: 3px solid var(--ouro2); box-shadow: 0 4px 10px #0006; }
+.painel { background: linear-gradient(#ffffff26, #fff0 30%), var(--barra); border-top: 4px solid var(--ouro); box-shadow: 0 -5px 14px #0006; }
+.botao.verde { background: linear-gradient(#5be08e, #27a85f 48%, #1b8a4b); border: 3px solid #c9ffdc; text-shadow: 0 2px 0 #0b5a2e; }
+.botao.verde:disabled { background: linear-gradient(#a3aca8, #6d7672); border-color: #c5ccc9; text-shadow: none; }
+.botao.claro { background: linear-gradient(#fff, #ffe9b8 60%, #f7d48a); border: 3px solid #fff; }
+.botao.jogar.espera { background: linear-gradient(#ffb84d, #d07a10); border-color: #ffe2b0; }
+.redondo { background: linear-gradient(#ffffff59, #ffffff1a); border: 2px solid #ffffff59; }
+.saldo, .jackpot { box-shadow: 0 2px 6px #000a inset, 0 1px 0 #fff4; }
+.jackpot { animation: acende 1.4s infinite alternate; }
+@keyframes acende { from { box-shadow: 0 0 0 #ffcb3d00; } to { box-shadow: 0 0 14px 2px #ffcb3dcc; } }
+.atalho { background: linear-gradient(#ffffff45, #ffffff14); }
+.atalho.pausa, .ajuste button { background: linear-gradient(#fff, #f7dfa8); }
+.rival { background: linear-gradient(#3a2a30e8, #140a0ee8); border-color: #ffffff38; }
+.cartela { border: 0; background: linear-gradient(#fff5, #fff0 22%), var(--cabeca); box-shadow: 0 0 0 4px var(--ouro), 0 0 0 6px #8a5205, 0 10px 16px 4px #0007; }
+.cartela header { padding-top: 0; }
+.casa { background: linear-gradient(#fffef8, #ffeec7); box-shadow: 0 2px 0 #0003; }
+.cenario > svg { animation: respira 16s ease-in-out infinite alternate; }
+@keyframes respira { to { transform: scale(1.1) translateY(-1.5%); } }
+.cenario::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 50% 55%, #0000 35%, #0009); }
+
+/* entrada da sala: cada parte chega do seu lado */
+.entrando .topo { animation: desce .5s .35s backwards cubic-bezier(.2, 1.3, .5, 1); }
+.entrando .esteira { animation: brota .45s .5s backwards cubic-bezier(.2, 1.5, .5, 1); }
+.entrando .rival { animation: brota .45s backwards cubic-bezier(.2, 1.7, .5, 1); }
+.entrando .rival:nth-child(1) { animation-delay: .6s; } .entrando .rival:nth-child(2) { animation-delay: .7s; } .entrando .rival:nth-child(3) { animation-delay: .8s; } .entrando .rival:nth-child(4) { animation-delay: .9s; }
+.entrando .lado { animation: brota .5s .7s backwards; }
+@keyframes desce { from { transform: translateY(-110%); } }
+@keyframes brota { from { transform: scale(0); } }
+.rival.perto { animation: nervoso .5s infinite alternate; }
+@keyframes nervoso { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) scale(1.03); } }
+.rival .rosto { animation: olha 3.4s infinite ease-in-out; } .rival:nth-child(even) .rosto { animation-delay: -1.7s; }
+@keyframes olha { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-1px); } }
+
+/* salão vivo */
+.salao { position: relative; overflow: hidden; background: #8b1331; isolation: isolate; }
+.salao::before { content: ''; position: fixed; left: 50%; top: 150px; width: 260vmax; height: 260vmax; margin: -130vmax; z-index: -2; background: repeating-conic-gradient(#b51f43 0 9deg, #8b1331 9deg 18deg); animation: gira 70s linear infinite; }
+.salao::after { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 160px, #ffcb3d55, #0000 45%, #2b071199); pointer-events: none; }
+.soltas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.soltas .bola { position: absolute; left: var(--x); bottom: -90px; width: 62px; height: 62px; opacity: .75; animation: flutua calc(13s + var(--i) * 1.7s) calc(var(--i) * -4.1s) linear infinite; } .soltas .bola b { font-size: 29px; }
+@keyframes flutua { to { transform: translateY(calc(-100vh - 160px)) rotate(500deg); } }
+.lampadas { position: absolute; inset: -5px; }
+.lampadas u { position: absolute; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: #fff3c4; animation: lampada .9s calc(var(--i) * -.3s) infinite; }
+@keyframes lampada { 0%, 55% { background: #fff8dc; box-shadow: 0 0 9px 3px #ffd34d; } 60%, 95% { background: #b06a2a; box-shadow: none; } }
+.letreiro b { animation: pula .5s calc(var(--i) * 60ms + .5s) backwards, ondula 2.6s calc(var(--i) * 130ms + 1.3s) infinite; }
+@keyframes ondula { 0%, 40%, 100% { transform: none; } 15% { transform: translateY(-9px) rotate(-3deg); } 27% { transform: translateY(2px); } }
+.comecar { animation: brota .5s .8s backwards cubic-bezier(.2, 1.6, .5, 1), pulsa 1.5s 1.5s infinite alternate ease-in-out; }
+@keyframes pulsa { to { transform: scale(1.045); box-shadow: 0 5px 0 var(--verde2), 0 0 26px 6px #7dffb088; } }
+.bonus button { animation: brota .45s backwards cubic-bezier(.2, 1.6, .5, 1); background: linear-gradient(#fff, #ffe6b0); border: 3px solid #fff; }
+.bonus button:nth-child(1) { animation-delay: .9s; } .bonus button:nth-child(2) { animation-delay: 1s; } .bonus button:nth-child(3) { animation-delay: 1.1s; }
+.bonus .pronto { background: linear-gradient(#ffe27a, #ffb91f); border-color: #fff3c4; box-shadow: 0 5px 0 #a35f00, 0 0 18px #ffcb3d99; }
+.porta { animation: sobe-porta .55s calc(1.1s + var(--i) * .1s) backwards cubic-bezier(.2, 1.3, .5, 1); box-shadow: 0 0 0 3px #8a5205, 0 9px 0 3px #4d0819, 0 16px 22px #0006; }
+@keyframes sobe-porta { from { transform: translateY(120px) scale(.7); opacity: 0; } }
+.porta > svg { animation: respira 9s calc(var(--i) * -2s) infinite alternate ease-in-out; }
+.porta em { animation: balanca 2.4s infinite; }
+.pronto svg { animation: balanca 1.3s infinite; }
+.bonus [data-roda].pronto svg { animation: gira 3s linear infinite; }
+
+/* janelas */
+.folha { animation: abre .38s cubic-bezier(.2, 1.6, .4, 1); box-shadow: 0 0 0 4px #8a5205, 0 18px 40px #000a; border-width: 6px; }
+@keyframes abre { from { transform: scale(.3) rotate(-4deg); opacity: 0; } }
+dialog::backdrop { animation: surge .25s; } @keyframes surge { from { opacity: 0; } }
+.saindo .folha { animation: fecha .18s ease-in forwards; } @keyframes fecha { to { transform: scale(.4) translateY(120px); opacity: 0; } }
+.folha > header { background: linear-gradient(#fff5, #fff0 50%), var(--cabeca); }
+.folha h2 { text-shadow: 0 2px 0 #0005; }
+
+/* roda do dia */
+.roda { position: relative; width: min(100%, 340px, 54vh); aspect-ratio: 1; margin: 14px auto 16px; }
+.aro { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #6d1026 60%, #ffcb3d 66%, #c87c08); box-shadow: 0 8px 0 #7a4a05, 0 14px 24px #0006; }
+.aro i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; transform: rotate(calc(var(--i) * 18deg)) translateY(calc(min(100vw - 72px, 340px, 54vh) / -2 + 10px)); }
+.aro i { animation: lampada 1s infinite; } .aro i:nth-child(even) { animation-delay: -.5s; } .girando-roda .aro i { animation-duration: .25s; } .parou .aro i { animation-duration: .16s; }
+.disco { position: absolute; inset: 6%; border-radius: 50%; will-change: transform; } .disco svg { width: 100%; height: 100%; overflow: visible; }
+.disco text { font: 400 19px Lilita; } .disco .ganhou path { animation: fatia .3s infinite alternate; } @keyframes fatia { to { fill: #fff; } } .disco .ganhou text { fill: #c42f3e; }
+.ponteiro { position: absolute; left: 50%; top: -5%; width: 42px; height: 52px; margin-left: -21px; transform-origin: 50% 25%; background: linear-gradient(#ff8a80, #c42f3e); clip-path: polygon(50% 100%, 4% 26%, 18% 4%, 82% 4%, 96% 26%); filter: drop-shadow(0 3px 2px #0008); }
+.miolo-roda { position: absolute; inset: 37%; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #fff, #ffcb3d 45%, #c87c08); border: 4px solid #fff; color: #6d1026; font: 400 clamp(16px, 5vw, 21px) Lilita; box-shadow: 0 4px 8px #0007; }
+.torcida { font: 400 24px Lilita; animation: chama .3s infinite alternate; }
+.ganhei { position: relative; display: grid; justify-items: center; padding: 26px 0 20px; overflow: hidden; border-radius: 18px; background: #a3183a; color: #fff; isolation: isolate; }
+.ganhei .raios { position: absolute; left: 50%; top: 40%; width: 200%; aspect-ratio: 1; margin: -100%; z-index: -1; background: repeating-conic-gradient(#ffcb3d66 0 12deg, #0000 12deg 24deg); animation: gira 9s linear infinite; }
+.ganhei svg { width: 120px; height: 120px; animation: brota .6s cubic-bezier(.2, 1.8, .4, 1), ficha 1.6s .6s infinite ease-in-out; } @keyframes ficha { 50% { transform: translateY(-10px) rotate(8deg); } }
+.ganhei p { font: 400 24px Lilita; } .ganhei b { font: 400 68px/1 Lilita; color: var(--ouro); text-shadow: 0 4px 0 #6d1026; } .ganhei span { font: 400 28px Lilita; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .da-roda { max-width: 660px; } .da-roda .corpo:has(.roda) { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; } .roda { width: 56vh; }
+  .aro i { transform: rotate(calc(var(--i) * 18deg)) translateY(calc(-28vh + 10px)); }
+  .ganhei { grid-template-columns: auto auto; column-gap: 20px; justify-content: center; align-items: center; padding: 10px; } .ganhei svg { width: 84px; height: 84px; grid-row: span 3; } .ganhei b { font-size: 48px; }
+}

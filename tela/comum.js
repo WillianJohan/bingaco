@@ -1,7 +1,7 @@
 import { carregar, somarXp, xpDoNivel, contarMissao, MISSOES, NOME_PODER, socorro } from '../nucleo/economia.js';
 import { icone } from './arte.js';
 import { tocar, ligarSom, acordar } from './som.js';
-import { festa, calmo } from './efeitos.js';
+import { festa, calmo, aoTopo, ligarEfeitos } from './efeitos.js';
 export { festa, calmo };
 
 const CHAVE = 'bingaco';
@@ -16,6 +16,7 @@ export const est = carregar(ler());
 export function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch { /* modo privado: joga sem guardar */ } }
 salvar(); // grava já a devolução de uma rodada interrompida
 ligarSom(est.prefs.som);
+ligarEfeitos(est.prefs.efeitos);
 document.addEventListener('pointerdown', acordar, { capture: true });
 document.addEventListener('keydown', acordar, { capture: true });
 
@@ -32,10 +33,15 @@ export function dialogo(titulo, html, { classe = '', fechavel = true } = {}) {
   d.className = classe;
   d.innerHTML = `<div class="folha"><header><h2>${titulo}</h2>${fechavel ? `<button class="redondo" data-fechar aria-label="Fechar">${icone.fechar}</button>` : ''}</header><div class="corpo">${html}</div></div>`;
   document.body.append(d);
-  d.addEventListener('click', (e) => { if (fechavel && (e.target === d || e.target.closest('[data-fechar]'))) d.close(); });
+  d.addEventListener('click', (e) => {
+    if (!fechavel || (e.target !== d && !e.target.closest('[data-fechar]'))) return;
+    d.classList.add('saindo');
+    setTimeout(() => d.close(), calmo ? 0 : 170);
+  });
   d.addEventListener('cancel', (e) => { if (!fechavel) e.preventDefault(); });
   d.addEventListener('close', () => d.remove());
   d.showModal();
+  aoTopo();
   return d;
 }
 
@@ -81,6 +87,7 @@ export function ajustes() {
   const op = (id, nome, dica) => `<label class="chave"><span><b>${nome}</b><small>${dica}</small></span><input type="checkbox" data-pref="${id}" ${est.prefs[id] ? 'checked' : ''}><i></i></label>`;
   const d = dialogo('Ajustes', `
     ${op('som', 'Som', 'Efeitos do jogo')}
+    ${op('efeitos', 'Animações', 'Desligue se o movimento incomodar')}
     ${op('voz', 'Locutor', 'Fala cada número sorteado')}
     ${op('auto', 'Marcar sozinho', 'Desligado, a bola espera você tocar no número')}
     <button class="botao claro largo" data-ajuda>Como se joga</button>
@@ -88,6 +95,7 @@ export function ajustes() {
   d.addEventListener('change', (e) => {
     est.prefs[e.target.dataset.pref] = e.target.checked;
     ligarSom(est.prefs.som);
+    ligarEfeitos(est.prefs.efeitos);
     salvar();
     dispatchEvent(new Event('prefs'));
   });

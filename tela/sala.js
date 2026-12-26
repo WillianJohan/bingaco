@@ -1,11 +1,12 @@
 import { Rodada, BOLAS, novaCartela, acasoSeguro, ESPECIAIS, MIOLO, CANTOS, CENTRO, PREMIO, PRECO_PODER, DESCONTO_COMBO, JACKPOT_INICIAL, JACKPOT_CRESCE, LINHAS_JACKPOT, LOTE_EXTRA, CARGAS, faltaPraLinha, letra } from '../nucleo/regras.js';
 import { SALAS, APOSTAS, NOME_PODER, GENTE } from '../nucleo/economia.js';
-import { cena, icone, selo, rosto } from './arte.js';
+import { cena, icone, selo, rosto, globo } from './arte.js';
 import { tocar, falar } from './som.js';
-import { estouro, moedas, voar, tremer, pular, vibrar } from './efeitos.js';
-import { $, $$, est, salvar, num, curto, aviso, dialogo, barraTopo, atualizarTopo, festa, espera, ganharXp, missao, ajudaSemFichas } from './comum.js';
+import { estouro, moedas, voar, tremer, pular, vibrar, revelar, recolher, carimbar, riscar, chuva, distribuir, naCamada, contador } from './efeitos.js';
+import { $, $$, est, salvar, num, curto, calmo, aviso, dialogo, barraTopo, atualizarTopo, festa, espera, ganharXp, missao, ajudaSemFichas } from './comum.js';
 
-const RITMO = [2300, 1250, 380];
+const RITMO = [1300, 650, 380]; // respiro depois de cada bola
+const DEMORA = [1, 0.6, 0]; // quanto dura a cena da bola: globo, bola gigante e voo
 const VELOCIDADE = ['Calmo', 'Normal', 'Rápido'];
 const PODERES = ['coringa', 'padrao', 'foguete'];
 const EXPLICA = {
@@ -20,6 +21,7 @@ export function sairSala() {
   const eu = v;
   v = null;
   eu.olho.disconnect();
+  $('.revela')?.remove();
   eu.soltar?.();
   if (eu.rodada && eu.fase !== 'antes') {
     eu.rodada.encerrar();
@@ -38,7 +40,7 @@ export function abrirSala(app, id) {
   v = { sala, fase: 'antes', rodada: null, usar: new Set(), combo: false, coringa: 0, pausa: false, cartelas: [], ganhoVisto: 0, conta: {}, gente: [] };
   while (v.gente.length < 4) chamarAlguem(v.gente.length);
   document.body.dataset.sala = id;
-  app.innerHTML = `<div class="sala"><div class="cenario">${cena(id)}</div>
+  app.innerHTML = `<div class="sala"><div class="cenario">${cena(id)}<div class="ar">${Array.from({ length: 9 }, (_, i) => `<i style="--i:${i}">${selo[id]}</i>`).join('')}</div></div>
     ${barraTopo(`<button class="redondo" data-voltar aria-label="Voltar ao salão">${icone.voltar}</button><h1>${sala.nome}</h1>
       <div class="jackpot"><small>Jackpot</small><b data-pote></b></div>`)}
     <aside class="lado premios"></aside>
@@ -58,6 +60,8 @@ export function abrirSala(app, id) {
   trocarCartelas();
   atualizarTopo(true);
   pintarTudo();
+  $('.sala').classList.add('entrando');
+  setTimeout(() => { distribuir($$('.cartela')); tocar('carta'); }, 500);
   guia('Escolha e aperte <b>Jogar</b>!');
   ajudaSemFichas();
   return true;
@@ -175,18 +179,18 @@ function pintarMesa() {
 function medir() {
   const m = $('.mesa');
   if (!m || !v) return;
-  const n = qtd(), folga = 8;
+  const n = qtd(), folga = 11;
   const larguras = [];
   let melhor = 0, col = 1;
   for (let c = 1; c <= n; c++) {
     const l = Math.ceil(n / c);
-    const w = Math.min((m.clientWidth - folga * (c + 1)) / c, (m.clientHeight - folga * (l + 1)) / l / 1.2);
+    const w = Math.min((m.clientWidth - 8) / c, (m.clientHeight - folga * (l + 1)) / l / 1.2);
     larguras[c] = w;
     if (w > melhor + 0.5) { melhor = w; col = c; }
   }
   // só muda o arranjo se valer a pena, para as cartelas não pularem de lugar quando o painel troca de altura
   const antes = v.arranjo;
-  if (antes?.n === n && larguras[antes.col] > melhor * 0.85) { col = antes.col; melhor = larguras[col]; }
+  if (antes?.n === n && larguras[antes.col] > melhor * 0.92) { col = antes.col; melhor = larguras[col]; }
   v.arranjo = { n, col };
   m.style.setProperty('--w', `${Math.max(60, Math.floor(Math.min(melhor, 460)))}px`);
   m.style.setProperty('--col', col);
@@ -204,7 +208,8 @@ function pintarMarcas() {
       if (k === CENTRO) return b.classList.toggle('paga', pagas.has(k));
       const falta = v.pendentes?.has(`${i}-${k}`);
       b.classList.toggle('marcada', !!c?.marcas[k] && !falta);
-      b.classList.toggle('espera', !!falta);
+      b.classList.toggle('espera', !!falta && !est.prefs.auto);
+      b.classList.toggle('nova', !!v.novas?.has(`${i}-${k}`) && !falta);
       b.classList.toggle('paga', pagas.has(k) && !falta);
       b.classList.toggle('quase', quase.has(k));
       b.classList.toggle('coringa', !!v.coringa && nums[k] === v.coringa);
@@ -220,7 +225,7 @@ function pintarEsteira() {
   const r = v.rodada;
   const s = r?.sorteadas || [];
   const ult = s.at(-1);
-  $('[data-bolona]').innerHTML = ult ? bolaHtml(ult, r.presentes.has(ult)) : `<span class="bola vazia">${selo[v.sala.id]}</span>`;
+  $('[data-bolona]').innerHTML = ult ? bolaHtml(ult, r.presentes.has(ult)) : `<span class="globo">${globo}</span>`;
   $('[data-ultimas]').innerHTML = s.slice(-7, -1).reverse().map((n) => bolaHtml(n, r.presentes.has(n))).join('');
   const f = r ? r.faltam : BOLAS;
   $('[data-faltam]').textContent = `${f} bola${f === 1 ? '' : 's'}`;
@@ -259,6 +264,7 @@ const atalho = (a, ic, nome, extra = '') => `<button class="atalho ${extra}" dat
 function pintarPainel() {
   const p = $('.painel');
   if (!p) return;
+  if ($('.sala').dataset.fase !== v.fase && !calmo) p.animate([{ transform: 'translateY(60%)' }, { transform: 'translateY(-4%)', offset: 0.7 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
   $('.sala').dataset.fase = v.fase;
   p.className = `painel ${v.fase === 'girando' ? 'jogo' : v.fase === 'extra' ? 'compra' : ''}`;
   if (v.fase === 'antes') {
@@ -331,7 +337,9 @@ document.addEventListener('click', (e) => {
   }
   salvar();
   pintarTudo();
-  if (a === 'trocar') $$('.cartela').forEach((c) => pular(c, 0.9));
+  if (a === 'trocar') distribuir($$('.cartela'));
+  if (a === 'q+') distribuir($$('.cartela').slice(-1));
+  if (a === 'trocar' || a === 'q+') tocar('carta');
 });
 
 function poder(p) {
@@ -363,11 +371,10 @@ function tocarCasa(i, k) {
   }
   if (!v.pendentes?.has(`${i}-${k}`) || est.prefs.auto) return tremer(casa, 3);
   v.pendentes.delete(`${i}-${k}`);
-  tocar('marca');
-  vibrar(20);
-  estouro(casa, corSelo());
+  casa.classList.remove('alvo');
   missao('marcas');
   pintarMarcas();
+  bater([casa]);
   if (!v.pendentes.size) v.soltar?.();
 }
 
@@ -397,6 +404,8 @@ async function jogar() {
   eu.pausa = false;
   eu.ganhoVisto = 0;
   eu.conta = {};
+  eu.novas = null;
+  estouro($('.jogar'), '#7dffb0', 30);
   eu.rodada = new Rodada({ cartelas: eu.cartelas.slice(0, qtd()), sala: eu.sala.id, jackpot: pote() + JACKPOT_CRESCE * qtd(), poderes: usados, coringa: usados.coringa ? eu.coringa : 0, rivais: eu.gente.map(() => novaCartela(acasoSeguro)) });
   eu.rodada.cartelas.forEach((c) => { c.casasPagas = []; });
   salvar();
@@ -432,6 +441,7 @@ async function jogar() {
     pintarPainel();
     pintarEsteira();
   }
+  eu.novas = null;
   const { custo, conta } = eu, primeiro = eu.rodada.primeiro;
   const ganho = acertar(eu);
   eu.usar.clear();
@@ -444,6 +454,7 @@ async function jogar() {
   guia(ganho ? `Você ganhou <b>${num(ganho)}</b>!` : 'Não foi dessa vez.');
   if (ganho >= custo * 4) {
     festa(120);
+    chuva(90);
     await cartaz('Que rodada!', `+${num(ganho)}`, 'jackpot', 1500);
   } else {
     tocar(ganho ? 'moeda' : 'nada');
@@ -462,7 +473,8 @@ function resumo(eu, ganho, custo, conta, primeiro) {
     <p class="centro">Você apostou ${num(custo)} fichas.</p>
     <p class="centro">${quem}</p>
     <button class="botao verde largo brilha" data-de-novo autofocus>Jogar de novo</button><button class="botao claro largo" data-fechar>Mudar cartelas ou aposta</button>`, { classe: 'resumo' });
-  if (ganho) moedas($('.premio', d), 8);
+  if (ganho) { moedas($('.premio', d), 10); contador($('.premio b', d), ganho); }
+  if (ganho >= custo) { festa(90); chuva(50); }
   let deNovo = false;
   $('[data-de-novo]', d).onclick = () => { deNovo = true; d.close(); };
   d.addEventListener('close', () => {
@@ -492,40 +504,85 @@ function acertar(eu) {
   return ganho;
 }
 
+// Som, tremida e tinta no instante em que o carimbo encosta.
+function bater(casas) {
+  casas.forEach((c) => carimbar(c, corSelo()));
+  setTimeout(() => { tocar('marca'); vibrar(25); }, 190);
+}
+
+// Apaga tudo menos as casas que importam agora.
+function focar(casas) {
+  $$('.casa.alvo').forEach((c) => c.classList.remove('alvo'));
+  casas.forEach((c) => c.classList.add('alvo'));
+  $('.mesa')?.classList.toggle('foco', casas.length > 0);
+}
+
 async function umaBola(eu) {
   if (eu.pausa) await new Promise((r) => { eu.seguir = eu.soltar = r; });
   eu.seguir = eu.soltar = null;
   if (v !== eu) return;
   const r = eu.rodada;
-  const passo = RITMO[est.prefs.ritmo - 1], calma = est.prefs.ritmo < 3;
+  const passo = RITMO[est.prefs.ritmo - 1], k1 = DEMORA[est.prefs.ritmo - 1];
   const antes = textoQuase(r);
+  if (k1) {
+    $('[data-bolona]').innerHTML = `<span class="globo girando">${globo}</span>`;
+    tocar('globo');
+    await espera(560 * k1);
+    if (v !== eu) return;
+  }
   const t = r.tirar();
   const minhas = [];
   r.cartelas.forEach((c, i) => { const k = c.numeros.indexOf(t.bola); if (k >= 0) minhas.push([i, k]); });
-  eu.pendentes = new Set(minhas.map(([i, k]) => `${i}-${k}`));
-  tocar('bola');
-  if (est.prefs.voz && calma) falar(`${letra(t.bola)}, ${t.bola}`);
+  const ids = minhas.map(([i, k]) => `${i}-${k}`);
+  const casas = minhas.map(([i, k]) => casaEl(i, k));
+  eu.pendentes = new Set(ids);
+  eu.novas = new Set(ids);
+  pintarMarcas();
   pintarEsteira();
-  const bola = $('[data-bolona] .bola');
-  bola.classList.add('entra');
+  tocar('bola');
+  if (est.prefs.voz && k1) falar(`${letra(t.bola)}, ${t.bola}`);
+  const slot = $('[data-bolona]');
   const nome = `<b>${letra(t.bola)} ${t.bola}</b>`;
-  if (minhas.length && !est.prefs.auto) {
+  guia(`Saiu ${nome}!`);
+  let bola = $('.bola', slot);
+  if (k1) {
+    bola = revelar(bolaHtml(t.bola, t.presente), slot, $('.mesa'));
+    if (t.presente) estouro(slot, '#ffcb3d', 18);
+    await espera(1050 * k1);
+    if (v !== eu) return;
+  } else bola.classList.add('entra');
+
+  if (!casas.length) {
+    if (k1) { tocar('nao'); recolher(slot); }
+    guia(`Saiu ${nome}. Esse você não tem.`);
+  } else if (!est.prefs.auto) {
+    recolher(slot);
     guia(`Saiu ${nome}. <b>Toque nele!</b>`, 'boa');
-    pintarMarcas();
+    focar(casas);
     await new Promise((ok) => { eu.soltar = ok; });
     eu.soltar = null;
     if (v !== eu) return;
+    if ($('.casa.alvo')) { eu.pendentes.clear(); pintarMarcas(); bater($$('.casa.alvo')); } // ligou o "marcar sozinho" no meio
+    await espera(420);
+    if (v !== eu) return;
+    focar([]);
   } else {
-    guia(minhas.length ? `Saiu ${nome}. <b>Você tem!</b>` : `Saiu ${nome}.`, minhas.length ? 'boa' : '');
-    await espera(calma ? 480 : 90);
-    if (v !== eu) return;
-    const casas = minhas.map(([i, k]) => casaEl(i, k));
-    if (calma) await Promise.all(casas.map((c) => voar(bola, c)));
-    if (v !== eu) return;
-    if (casas.length) {
-      tocar('marca');
-      vibrar(15);
-      casas.forEach((c) => estouro(c, corSelo(), calma ? 12 : 6));
+    guia(`Saiu ${nome}. <b>Você tem!</b>`, 'boa');
+    if (k1) {
+      focar(casas);
+      tocar('voo');
+      const voos = casas.map((c) => voar(bola, c));
+      $('.revela')?.remove();
+      await Promise.all(voos);
+      if (v !== eu) return;
+    }
+    eu.pendentes.clear();
+    pintarMarcas();
+    bater(casas);
+    if (k1) {
+      await espera(800 * k1);
+      if (v !== eu) return;
+      focar([]);
     }
   }
   eu.pendentes.clear();
@@ -537,12 +594,12 @@ async function umaBola(eu) {
     if (v !== eu) return;
   }
   const quase = textoQuase(r);
-  if (calma && quase && !r.acabou) {
-    await espera(passo * 0.3);
+  if (k1 && quase && !r.acabou) {
+    await espera(passo * 0.35);
     if (v !== eu) return;
     guia(quase, 'quase');
-    if (quase !== antes) tocar('quase');
-    await espera(passo * 0.4);
+    if (quase !== antes) tocar('tambor');
+    await espera(passo * 0.65);
   } else await espera(passo * 0.6);
 }
 
@@ -565,21 +622,32 @@ async function contar(eu, e, turbo) {
   if (e.tipo === 'foguete') return cartaz('Foguete!', 'Mais 5 bolas, prêmio em dobro', 'foguete', 1700, icone.foguete);
   if (e.tipo === 'jackpot') {
     festa(200);
+    chuva(160);
     tremer($('.sala'), 12);
     vibrar([80, 60, 80, 60, 200]);
     return cartaz('JACKPOT!', `+${num(valor)}`, 'jackpot', 2800);
   }
-  if (e.tipo === 'especial') { festa(70); return cartaz(NOME.especial(), `+${num(valor)}`, 'especial', 1800, selo[v.sala.id]); }
+  if (e.tipo === 'especial') { festa(110); chuva(60); return cartaz(NOME.especial(), `+${num(valor)}`, 'especial', 1800, selo[v.sala.id]); }
   if (e.tipo === 'triplo') return bau(eu);
   const el = $(`.cartela[data-c="${e.cartela}"]`);
   if (e.casas && el) {
     vibrar([30, 40, 60]);
-    e.casas.forEach((k, i) => setTimeout(() => { const c = $$('.casa', el)[k]; pular(c, 1.35); estouro(c, '#ffcb3d', 7); }, i * 70));
+    if (e.tipo === 'linha') riscar(el, e.casas);
+    else e.casas.forEach((k, i) => setTimeout(() => { const c = $$('.casa', el)[k]; pular(c, 1.45); estouro(c, '#ffcb3d', 14); }, i * 110));
     guia(`${NOME[e.tipo](e)} <b>+${num(valor)} fichas</b>`, 'boa');
     if (est.prefs.voz && ritmo < 3) falar('Bingo!', true);
     if (Math.random() < 0.6) setTimeout(() => v === eu && alguem('Parabéns!', 'Que sorte!', 'Muito bem!', 'Assim não vale!'), 500);
   }
-  if (e.tipo === 'presente') estouro($('[data-bolona]'), '#ffcb3d', 18);
+  if (e.tipo === 'linha' && ritmo < 3) {
+    tocar('linha');
+    await espera(900);
+    if (v !== eu) return;
+    festa(110);
+    chuva(e.estrela || e.ordem > 1 ? 60 : 30);
+    const vezes = e.estrela || turbo ? ' em dobro' : '';
+    return cartaz([...'BINGO!'].map((l, i) => `<i class="bola ${'binggo'[i]}" style="--i:${i}">${l}</i>`).join(''), `${e.ordem === 1 ? 'Linha' : `${e.ordem}ª linha`}${vezes} <em>+${num(valor)}</em>`, 'bingo', [2100, 1500][ritmo - 1]);
+  }
+  if (e.tipo === 'presente') { estouro($('[data-bolona]'), '#ffcb3d', 26); moedas($('[data-bolona]'), 4); }
   tocar(e.tipo === 'presente' ? 'presente' : 'linha');
   const onde = e.tipo === 'presente' ? $('.esteira') : $('.soltos', el);
   const s = document.createElement('span');
@@ -605,7 +673,7 @@ async function cartaz(titulo, texto, som, tempo, arte = '') {
   const d = document.createElement('div');
   d.className = 'cartaz';
   d.innerHTML = `<div>${arte}<b>${titulo}</b><span>${texto}</span></div>`;
-  document.body.append(d);
+  naCamada(d);
   await espera(tempo);
   d.classList.add('sai');
   setTimeout(() => d.remove(), 260);
@@ -632,7 +700,10 @@ async function bau(eu) {
   somarGanho(eu, 'bau', ganhou * eu.apostaRodada);
   $('.centro', d).innerHTML = `O baú tinha <b>${num(ganhou * eu.apostaRodada)} fichas</b>!`;
   tocar('especial');
-  festa(60);
+  festa(80);
+  chuva(40);
+  estouro($('.meu', d), '#ffcb3d', 30);
+  moedas($('.meu', d), 8);
   await espera(2400);
   d.close();
 }

@@ -49,7 +49,7 @@ export const inicial = () => ({
   versao: 2, fichas: 5000, xp: 0, nivel: 1, roda: '', hora: 0,
   poderes: { coringa: 2, padrao: 2, foguete: 2 },
   potes: {}, dia: '', missoes: [], emJogo: 0,
-  prefs: { som: true, voz: true, auto: true, ritmo: 1, cartelas: 1, aposta: 50 },
+  prefs: { som: true, voz: true, efeitos: true, auto: true, ritmo: 1, cartelas: 1, aposta: 50 },
   recorde: 0, viuAjuda: false,
 });
 
